@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090a">
+<title>Overlap · Find the wallets that bought every runner early</title>
+<meta name="description" content="Paste 2–4 Solana token CAs. Overlap finds the wallets that bought all of them and exports them to your tracker.">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preload" href="assets/fonts/inter.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-noise"></div></div>
+<header class="top"><div class="top-in">
+  <a class="brand" href="./"><span class="logo"><img src="assets/favicon.png" alt="Overlap logo" width="34" height="34"></span><span class="brand-name">Overlap</span><span class="ticker">$OVLP</span></a>
+  <div class="top-right">
+    <button class="pill" id="caPill" title="Copy"><span class="pill-dot" aria-hidden="true"></span>CA: <span>Coming soon</span></button>
+    <span class="vsep" aria-hidden="true"></span>
+    <a class="icon" href="https://x.com/UseOverlap" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M18.9 2H22l-7.6 8.7L23.3 22h-6.9l-5.4-7-6.2 7H1.7l8.1-9.3L1 2h7.1l4.9 6.4L18.9 2zm-1.2 18h1.9L7.1 3.9H5.1L17.7 20z"/></svg></a>
+    <a class="icon" href="https://github.com/UseOverlap/Overlap" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1a9.5 9.5 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.8V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
+  </div>
+</div></header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eb-mark" aria-hidden="true"><i></i><i></i></span>Solana wallet overlap · useoverlap.xyz</p>
+      <h1>Find the wallets that bought <em>every</em> runner.</h1>
+      <p class="sub">Paste 2–4 Solana token CAs. Overlap finds the exact wallets that bought all of them, so you can track their next early buy.</p>
+
+      <div class="console">
+        <div class="console-head">
+          <div class="tabs" role="tablist">
+            <button class="tab on" id="tabManual" role="tab" aria-selected="true" data-tab="manual"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.2"/><path d="M5 6.5h6M5 9.5h3.5"/></svg><span>Manual Scan</span></button>
+            <button class="tab" id="tabTop" role="tab" aria-selected="false" data-tab="top"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11.5 6 7.5l2.6 2.6L14 4.6"/><path d="M10.4 4.6H14V8.2"/></svg><span>Top 24h Performers</span></button>
+            <button class="tab" id="tabAuto" role="tab" aria-selected="false" data-tab="auto"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 8 12.2 3.8"/><circle cx="8" cy="8" r="1.3" class="fillc"/></svg><span>Auto Scan</span></button>
+          </div>
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+
+        <div class="panel" id="paneManual" role="tabpanel">
+          <div id="inputs" class="inputs"></div>
+          <div class="row">
+            <button class="ghost" id="addBtn"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg><span>Add token</span></button>
+            <span class="spacer"></span>
+            <button class="ghost" id="runnersBtn"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.9 1.8 3.6 9h4l-.6 5.2L12.4 7H8.3l.6-5.2z" /></svg><span>Load live runners</span></button>
+            <button class="primary" id="scanBtn"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.2" cy="8" r="3.6"/><circle cx="9.8" cy="8" r="3.6"/></svg><span>Scan overlap</span></button>
+          </div>
+        </div>
+
+        <div class="panel top24" id="paneTop" role="tabpanel" hidden>
+          <div class="top24-head">
+            <div class="top24-title"><b>Top 24h Performers</b><span class="muted" id="top24Note">Best Solana gainers of the past 24h. Pick 2–4 coins to find insiders in common.</span></div>
+            <div class="top24-actions">
+              <button class="ghost" id="refresh24Btn"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.6v2.6h-2.6" /></svg><span>Refresh 24h</span></button>
+              <button class="primary small" id="top3Btn"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.2" cy="8" r="3.6"/><circle cx="9.8" cy="8" r="3.6"/></svg><span id="top3Label">Scan top 3</span></button>
+            </div>
+          </div>
+          <div class="top24-grid" id="top24Grid"><span class="muted">Loading top 24h performers…</span></div>
+          <p class="picked" id="pickedNote">0 coins selected</p>
+        </div>
+
+        <div class="panel auto" id="paneAuto" role="tabpanel" hidden>
+          <div class="auto-body">
+            <div class="auto-art" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" class="r1"/><circle cx="32" cy="32" r="18" class="r2"/><circle cx="32" cy="32" r="9" class="r3"/><path class="sweep" d="M32 32 L32 5 A27 27 0 0 1 55.4 18.5 Z"/><circle cx="44" cy="20" r="2" class="blip"/><circle cx="22" cy="40" r="1.6" class="blip b2"/><circle cx="40" cy="44" r="1.4" class="blip b3"/></svg></div>
+            <p class="auto-note">Automatically sweeps live Solana runners and finds wallets buying across multiple coins.</p>
+          </div>
+          <div class="row">
+            <div class="seg" id="autoCount" role="radiogroup" aria-label="Number of coins">
+              <button class="seg-btn" data-count="6">6 coins</button>
+              <button class="seg-btn on" data-count="8">8 coins</button>
+              <button class="seg-btn" data-count="10">10 coins</button>
+            </div>
+            <span class="spacer"></span>
+            <button class="primary" id="autoBtn"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.4"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6"/></svg><span>Run Auto Scan</span></button>
+          </div>
+        </div>
+
+        <div class="console-foot">
+          <div class="progress" id="progress" hidden><div></div></div>
+          <p class="status" id="status" role="status"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div class="summary">
+      <div class="venn" id="venn"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Wallet</th><th>Overlap</th><th>Bought in common</th><th>Activity</th><th>Links</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden>No wallet showed up on 2 or more of these tokens in the recent trades and top holders scanned. Try other coins, or pick a different set of 24h performers.</p>
+    </div>
+    <p class="fine" id="sourceNote"></p>
+  </section>
+</main>
+
+<footer><div class="foot-in"><span class="foot-brand"><img src="assets/favicon.png" alt="" width="18" height="18">Overlap · useoverlap.xyz · $OVERLAP / $OVLP</span><span>Data from public Solana sources. Not financial advice.</span></div></footer>
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
