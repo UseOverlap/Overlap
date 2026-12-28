@@ -1,0 +1,86 @@
+OVERLAP - DEPLOY TO CLOUDFLARE (useoverlap.xyz)
+================================================
+
+Why: the live site is currently only the static pages. Requests to /api/overlap,
+/api/top-24h and /api/auto-scan get an empty 404, and the page then shows
+"Unexpected end of JSON input". This folder contains the same site PLUS the
+scanning backend as a Cloudflare Worker (src/worker.js), so scans work on
+useoverlap.xyz.
+
+Your Helius key is stored only on Cloudflare as an encrypted secret named
+HELIUS_API_KEY. It is never put in the site files and visitors never see it.
+Deploying again does NOT remove existing secrets.
+
+
+OPTION A - MAC, DOUBLE-CLICK (easiest)
+-------------------------------------
+1. Unzip overlap-cloudflare.zip. Open the "overlap-cloudflare" folder.
+2. Double-click "Deploy Overlap to Cloudflare.command".
+   If macOS says it can't be opened because it is from an unidentified
+   developer: right-click the file, choose Open, then Open again.
+   If it opens in a text editor instead of running, open Terminal and run:
+     cd <drag the overlap-cloudflare folder into the Terminal window>
+     chmod +x *.command
+     "./Deploy Overlap to Cloudflare.command"
+3. The first time, it may download a private copy of Node.js into this folder
+   (about 30 MB, one time).
+4. If you are not logged in, a browser window opens. Log in to Cloudflare and
+   click Allow.
+5. It deploys, then checks https://useoverlap.xyz/api/config.
+6. It asks: "Add your Helius API key to the server now? (y/N)"
+   - Type y and press Enter, then paste your Helius key and press Enter.
+     The key is hidden while you paste. (If a key is already set it asks
+     "Replace the Helius API key on the server?" instead; press Enter to keep it.)
+   - Or press Enter to skip. Any key already saved stays as it is.
+7. Open https://useoverlap.xyz and hard-refresh with Cmd+Shift+R, then scan.
+
+
+OPTION B - TERMINAL
+-------------------
+  cd <the overlap-cloudflare folder>
+  npx wrangler@4.177.0 login
+  npx wrangler@4.177.0 deploy --keep-vars
+  npx wrangler@4.177.0 secret put HELIUS_API_KEY
+      (paste the key when asked "Enter a secret value", then press Enter)
+
+Check: open https://useoverlap.xyz/api/config
+It should show something like: {"ok":true,"hosted":true,"heliusServerSide":true}
+"heliusServerSide":false means the backend is live but no Helius key is set.
+
+
+OPTION C - HELIUS KEY FROM THE CLOUDFLARE DASHBOARD
+--------------------------------------------------
+1. Go to https://dash.cloudflare.com and log in.
+2. Left menu: Compute (Workers) > Workers & Pages.
+3. Click the Worker that serves useoverlap.xyz (named "overlap" unless you
+   named it differently).
+4. Open Settings > Variables and Secrets.
+5. If HELIUS_API_KEY is already listed as a Secret, leave it.
+   Otherwise click "Add", choose Type: Secret, name: HELIUS_API_KEY,
+   value: your Helius API key, then click Deploy / Save.
+6. Reload https://useoverlap.xyz/api/config and check "heliusServerSide":true.
+
+
+IF THE SITE STILL SAYS UNEXPECTED END OF JSON INPUT
+--------------------------------------------------
+Open https://useoverlap.xyz/api/config
+- If it shows {"ok":true,...}: the backend is live. Hard-refresh the page
+  (Cmd+Shift+R). With this version, a scan problem shows a readable message
+  instead of "Unexpected end of JSON input".
+- If it shows an empty page or 404: the domain is not being served by the
+  Worker that was just deployed. In Workers & Pages, open the project that has
+  useoverlap.xyz under its Domains, note its exact name, and if it is not
+  "overlap", change "name": "overlap" in wrangler.jsonc to that exact name,
+  then deploy again. If that project is a Pages project, tell whoever set it
+  up; a Pages project needs a different setup.
+
+
+IMPORTANT
+---------
+- Do not use the dashboard "Upload" / drag-and-drop static files upload for this
+  site afterwards. That replaces the Worker with static files only and removes
+  the scanning backend. Use "Deploy Overlap to Cloudflare.command" to update.
+- Never paste your Helius key into the site files or into chat.
+- To try the site locally on your Mac, double-click "Start Overlap.command".
+  Locally you can enter a Helius key in the page; on useoverlap.xyz the key
+  comes from the server.

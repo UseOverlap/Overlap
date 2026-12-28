@@ -1,0 +1,13 @@
+{
+  "name": "overlap",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  // Keep plain-text variables that were added in the Cloudflare dashboard.
+  // Secrets (encrypted values such as HELIUS_API_KEY) are always kept on redeploy.
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}
